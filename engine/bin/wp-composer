@@ -1,0 +1,23 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+use Rwsite\ComposerWpEngine\Cli\Application;
+
+spl_autoload_register(static function (string $class): void {
+    $prefix = 'Rwsite\\ComposerWpEngine\\';
+
+    if (! str_starts_with($class, $prefix)) {
+        return;
+    }
+
+    $relativeClass = substr($class, strlen($prefix));
+    $file = dirname(__DIR__) . '/src/' . str_replace('\\', '/', $relativeClass) . '.php';
+
+    if (is_file($file)) {
+        require_once $file;
+    }
+});
+
+exit((new Application())->run(array_slice($argv, 1)));

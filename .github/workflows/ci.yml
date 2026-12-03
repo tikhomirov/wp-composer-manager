@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  php-tests:
+    name: PHP tests (${{ matrix.package }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [engine, plugin]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+          tools: composer:v2
+      - name: Install dependencies
+        working-directory: ${{ matrix.package }}
+        run: composer install --no-interaction --prefer-dist
+      - name: Run tests
+        working-directory: ${{ matrix.package }}
+        run: composer test
+
+  javascript:
+    name: Admin JavaScript
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --check plugin/assets/admin.js
+
+  package:
+    name: Build installable ZIP
+    needs: [php-tests, javascript]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+          tools: composer:v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: make install-dev build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wp-composer-manager
+          path: build/wp-composer-manager.zip
+          if-no-files-found: error

@@ -1,0 +1,7 @@
+/plugin/vendor/
+/plugin/engine/
+/plugin/.phpunit.cache/
+/engine/vendor/
+/engine/.phpunit.cache/
+/build/
+.DS_Store
